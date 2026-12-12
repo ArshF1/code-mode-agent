@@ -20,12 +20,11 @@ class Provider:
         self.model_mapper={
             "lfm3:1.7b-nvfp4":{"think":True, "tools":[self.sandbox.execute], "options":{"num_ctx":16384}}
         }
-        self.SYSTEM_PROMPT="Your name is Maya. Use the add tool for simple addition. Use $$ for mathematical representations"
+        self.SYSTEM_PROMPT="Your name is Maya. Use the execute tool for executing python codes. The functions that are already available are add(a: int, b: int)-> dict"
         self.messages=[{"role":"system", "content":self.SYSTEM_PROMPT}]
     
     async def tool_caller(self, name: str, **arguments):
         function={
-            "add":add,
             "execute": self.sandbox.execute
         }
 
