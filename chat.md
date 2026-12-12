@@ -1,1 +1,0 @@
-The sum of 9292 and 282 is **9574**.
