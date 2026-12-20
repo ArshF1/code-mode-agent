@@ -3,3 +3,10 @@ ollama
 
 # sandbox
 pydantic-monty
+microsandbox
+
+# S3
+boto3
+
+# AWS Annotations
+mypy-boto3-s3

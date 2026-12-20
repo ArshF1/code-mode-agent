@@ -11,3 +11,5 @@ wheels/
 
 # Extras
 chat.md
+*.pdf
+sandbox_testing

@@ -8,6 +8,9 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = [
+    "boto3>=1.45.2",
+    "microsandbox>=0.8.5",
+    "mypy-boto3-s3>=1.45.0",
     "ollama>=0.6.5",
     "pydantic-monty>=1.7.0",
 ]
