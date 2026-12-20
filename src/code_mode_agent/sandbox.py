@@ -31,10 +31,15 @@ class Sandbox:
 def add(a, b):
     return a+b
 
+def test():
+    import os
+    print(os.name)
+    return os.name
+
 async def main():
     try:
         pool=AsyncMonty(min_processes=1, max_processes=4, pre_warm=2, stream_async_calls=True,request_timeout=20.0, checkout_timeout=10.0)
-        sandbox=Sandbox(pool=pool, tools={"add":add})
+        sandbox=Sandbox(pool=pool, tools={"add":add, "test":test})
         await sandbox.start()
         while True:
             user_query=input("code-> ").replace("\\n", "\n")
