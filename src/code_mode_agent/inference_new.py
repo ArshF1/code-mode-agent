@@ -13,6 +13,7 @@ from code_mode_agent.tools.maths import add
 # Extras
 import inspect
 import json
+from pprint import pprint
 
 class INFERENCE_PROVIDER:
     def __init__(self) -> None:
@@ -35,9 +36,9 @@ class INFERENCE_PROVIDER:
                     request_messages=[
                         {"role":"system", "content": system+"The tool loop budget has been exhausted. All tools have been disabled. You must answer with the information you have. If the information is insufficient, acknowledge it."},
                         *messages,
-                        {"role":"user", "content":f"{query}\nThe tool responses are {tool_responses.strip()}.\nGenerate me a final answer."}
+                        {"role":"user", "content":f"{query}\nThe tool responses are {tool_responses.strip()}.\nThe tool loop budget has been exhausted so generate me a final answer."}
                     ]
-                    print(request_messages)
+                    pprint(request_messages)
                 response: AsyncIterator[ChatResponse]=await self.ollama_client.chat(
                     model=model,
                     messages=conversation if value<max_iterations else request_messages,
@@ -117,10 +118,10 @@ async def main():
     response=inference_provider.converse(
         model="lfm3:1.7b-nvfp4",
         system="Your name is Maya.",
-        messages=[],
-        query="What is 7272+292 and add the output to 838392",
+        messages=[{"role":"user", "content":"What is your name?"}, {"role":"assistant", "content":"My name is Maya"}],
+        query="What is 7272+292 and add the output to 838392. Also tell me, did you exhaust the tool budget?",
         tools=[add],
-        max_iterations=3
+        max_iterations=20
     )
     async for chunk in response:
         # print(chunk)
