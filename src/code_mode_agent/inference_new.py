@@ -9,6 +9,10 @@ import asyncio
 
 # Tools
 from code_mode_agent.tools.maths import add
+from code_mode_agent.tools.registry import (
+    list_tools, list_tools_schema,
+    execute_tool, execute_tool_schema
+)
 
 # Extras
 import inspect
@@ -81,11 +85,15 @@ class INFERENCE_PROVIDER:
                         name=tool_call.function.name
                         args=tool_call.function.arguments
                         
+                        yield {"type":"tool_exec", "tool_name":name, "args":args}
+                        conversation.append({"role":"assistant", "content":assistant_response, "tool_calls":[{"function": {"name": name, "arguments": args}}]})
                         result=await tool_caller(name=name, arguments=args)
                         conversation.append({"role":"tool", "tool_name":name, "content":json.dumps(result, default=str)})
+                        # pprint(conversation)
                         yield {"type":"tool", "tool_name": name, "result":result, "usage":{"input":token_input, "cached":token_cached_input, "output":token_output}}
                 else:
                     break
+            pprint(conversation)
             yield {"type":"done", "query":query, "thinking":thinking_response, "response": assistant_response, "done":done, "done_reason":done_reason, "usage":{"input":token_input, "cached":token_cached_input, "output":token_output}}
                     
         except Exception as e:
@@ -94,7 +102,8 @@ class INFERENCE_PROVIDER:
 
 async def tool_caller(name: str, arguments: dict):
     function={
-        "add":add
+        "list_tools":list_tools,
+        "execute_tool":execute_tool
     }
     if name not in function:
         return f"'{name}' not available"
@@ -117,10 +126,10 @@ async def main():
     inference_provider=INFERENCE_PROVIDER()
     response=inference_provider.converse(
         model="lfm3:1.7b-nvfp4",
-        system="Your name is Maya.",
+        system="Your name is Maya. You have access to list_tools. It takes in specific categories and lists the functionalities for that category.",
         messages=[{"role":"user", "content":"What is your name?"}, {"role":"assistant", "content":"My name is Maya"}],
-        query="What is 7272+292 and add the output to 838392. Also tell me, did you exhaust the tool budget?",
-        tools=[add],
+        query="What is 7262+292?",
+        tools=[list_tools_schema, execute_tool_schema],
         max_iterations=20
     )
     async for chunk in response:
@@ -128,17 +137,22 @@ async def main():
         response_type=chunk["type"]
         match response_type:
             case "thinking":
+                # print(chunk["content"], end="", flush=True)
                 ...
+                
             case "token":
                 print(chunk["content"], end="", flush=True)
 
-            case "tool":
+            case "tool_exec":
                 print()
+                print(f"[TOOL]-> {chunk}")
+
+            case "tool":
                 print(f"[TOOL CALL]-> {chunk}")
 
             case "done":
                 print()
-                print(chunk)
+                # print(chunk)
 
             case "error":
                 print(f"[ERROR]-> {chunk}")
