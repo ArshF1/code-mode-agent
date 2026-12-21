@@ -10,3 +10,9 @@ boto3
 
 # AWS Annotations
 mypy-boto3-s3
+
+# API
+fastapi
+
+# API runner
+uvicorn

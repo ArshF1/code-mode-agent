@@ -26,7 +26,7 @@ class INFERENCE_PROVIDER:
     def __init__(self) -> None:
         self.ollama_client=AsyncClient()
 
-    async def converse(self, model:str, system:str, messages: list[dict], query: str, options:dict, tools:list|None=None, max_iterations: int=5):
+    async def converse(self, model:str, system:str, messages: list[dict], query: str, options:dict, think:bool|str=False, tools:list|None=None, max_iterations: int=5):
         try:
             token_input=0
             token_cached_input=0
@@ -50,6 +50,7 @@ class INFERENCE_PROVIDER:
                     model=model,
                     messages=conversation if value<max_iterations else request_messages,
                     tools=tools if value<max_iterations else None,
+                    think=think,
                     stream=True,
                     options=options
                 )
@@ -148,6 +149,11 @@ async def model_selector(name: str):
             "tools":tools,
             "options": {"num_ctx":32_768}
         },
+        "bonsai-2": {
+            "think":True,
+            "tools":tools,
+            "options": {"num_ctx":32_768}
+        },
         "default": {
             "tools":None,
             "options": {"num_ctx":8_192}
@@ -162,13 +168,13 @@ async def model_selector(name: str):
 async def main():
     inference_provider=INFERENCE_PROVIDER()
     # model="lfm3:1.7b-nvfp4"
-    model="granite4.2:3b"
+    model="bonsai-2"
 
     response=inference_provider.converse(
         model=model,
         system="Your name is Maya. You are a tool call tester agent. Call the tools requested by the user and test it with any values. Ask the user for which tool to test, if the user hasn't specified.",
         messages=[{"role":"user", "content":"What is your name?"}, {"role":"assistant", "content":"My name is Maya"}],
-        query="Test the tool with faulty values",
+        query="What is 828292+29292",
         **await model_selector(model),
         max_iterations=20
     )
@@ -179,7 +185,7 @@ async def main():
         match response_type:
             case "thinking":
                 if debug:
-                    print(chunk["content"], end="")
+                    print(f"\033[36m{chunk['content']}\033[0m", end="", flush=True)
 
             case "token":
                 print(chunk["content"], end="", flush=True)
