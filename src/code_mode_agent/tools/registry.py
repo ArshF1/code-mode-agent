@@ -5,7 +5,7 @@ from pprint import pprint
 
 import asyncio
 
-# Tools
+from pydantic import validate_call, ValidationError
 
 TOOL_REGISTRY={}
 
@@ -38,12 +38,22 @@ def tool(category: str, name: str|None=None):
     return decorator
 
 @tool(category="arithmetic")
-def add(a: int, b: float=0.0):
+async def add(a: float, b: float):
     """This function adds two values"""
-    return a+b
+    try:
+        if isinstance(a, (float)) and isinstance(b, (float)):
+            return a+b
+        else:
+            a=float(a)
+            b=float(b)
+            return a+b
+    except ValueError as e:
+        return {"error":True, "result": str(e), "received":f"{a=}, {b=}"}
+    except Exception as e:
+        print(e, type(e))
 
 @tool(category="weather")
-def get_weather(city: str):
+async def get_weather(city: str):
     return {
         "city":city,
         "max_temp":20,
@@ -52,11 +62,12 @@ def get_weather(city: str):
     }
 
 @tool(category="arithmetic")
-def multiply(a: int, b: float=0.0):
+async def multiply(a: int, b: float=0.0):
     """This function multiplies two values"""
     return a*b
 
-def list_tools(category: Literal["arithmetic"]):
+@validate_call
+async def list_tools(category: Literal["arithmetic"]):
     return "\n\n".join(
         f"function_name: {item['name']}\narguments: {item['signature']}\n"
         f"{item['description']}"
@@ -84,6 +95,7 @@ list_tools_schema={
     }
 }
 
+@validate_call
 async def execute_tool(function_name: str, arguments: dict):
     name=function_name
     function={
@@ -94,14 +106,14 @@ async def execute_tool(function_name: str, arguments: dict):
     if name not in function:
         return f"'{name}' not available"
     
-    if inspect.iscoroutinefunction(function[name]):
-        result=function[name](**arguments)
-    else:
-        result=await asyncio.to_thread(
-            function[name], **arguments
-        )
-    
     try:
+        if inspect.iscoroutinefunction(function[name]):
+            result=function[name](**arguments)
+        else:
+            result=await asyncio.to_thread(
+                function[name], **arguments
+            )
+    
         if inspect.isawaitable(result):
             result=await result
         return result
@@ -130,4 +142,14 @@ execute_tool_schema={
     }
 }
 
+if __name__=="__main__":
+    ...
+    # print(asyncio.run(add("2.5", "4.9271")))
+    # try:
+    #     print(asyncio.run(list_tools(name="2ha")))
+    #     ...
+    # except ValidationError as e:
+    #     print(e.errors(include_url=False, include_input=False))
+    # except Exception as e:
+    #     print(type(e))
 # print(list_tools("arithmetic"))

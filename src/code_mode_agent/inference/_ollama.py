@@ -14,6 +14,9 @@ from code_mode_agent.tools.registry import (
     execute_tool, execute_tool_schema
 )
 
+# Pydantic evaluations
+from pydantic import ValidationError
+
 # Extras
 import inspect
 import json
@@ -23,7 +26,7 @@ class INFERENCE_PROVIDER:
     def __init__(self) -> None:
         self.ollama_client=AsyncClient()
 
-    async def converse(self, model:str, system:str, messages: list[dict], query: str, tools:list|None=None, max_iterations: int=5):
+    async def converse(self, model:str, system:str, messages: list[dict], query: str, options:dict, tools:list|None=None, max_iterations: int=5):
         try:
             token_input=0
             token_cached_input=0
@@ -42,12 +45,13 @@ class INFERENCE_PROVIDER:
                         *messages,
                         {"role":"user", "content":f"{query}\nThe tool responses are {tool_responses.strip()}.\nThe tool loop budget has been exhausted so generate me a final answer."}
                     ]
-                    pprint(request_messages)
+                    # pprint(request_messages)
                 response: AsyncIterator[ChatResponse]=await self.ollama_client.chat(
                     model=model,
                     messages=conversation if value<max_iterations else request_messages,
                     tools=tools if value<max_iterations else None,
-                    stream=True
+                    stream=True,
+                    options=options
                 )
 
                 thinking_response=str()
@@ -81,22 +85,29 @@ class INFERENCE_PROVIDER:
                     token_output+=chunk.eval_count or 0
 
                 if tool_calls:
+                    tool_assistant_response={"role":"assistant", "content":assistant_response, "tool_calls":[{"function": {"name": tool.function.name, "arguments": tool.function.arguments}} for tool in tool_calls]}
+                    # if thinking_response:
+                        # tool_assistant_response["thinking"]=thinking_response
+                    conversation.append(tool_assistant_response)
+                    
                     for tool_call in tool_calls:
                         name=tool_call.function.name
                         args=tool_call.function.arguments
                         
                         yield {"type":"tool_exec", "tool_name":name, "args":args}
-                        conversation.append({"role":"assistant", "content":assistant_response, "tool_calls":[{"function": {"name": name, "arguments": args}}]})
                         result=await tool_caller(name=name, arguments=args)
                         conversation.append({"role":"tool", "tool_name":name, "content":json.dumps(result, default=str)})
                         # pprint(conversation)
                         yield {"type":"tool", "tool_name": name, "result":result, "usage":{"input":token_input, "cached":token_cached_input, "output":token_output}}
                 else:
                     break
-            pprint(conversation)
+            # pprint(conversation)
             yield {"type":"done", "query":query, "thinking":thinking_response, "response": assistant_response, "done":done, "done_reason":done_reason, "usage":{"input":token_input, "cached":token_cached_input, "output":token_output}}
                     
         except Exception as e:
+            yield {"type":"error", "error":str(e), "query":query, "thinking":thinking_response, "response": assistant_response, "done":done, "done_reason":done_reason, "usage":{"input":token_input, "cached":token_cached_input, "output":token_output}}
+            return
+        except KeyboardInterrupt as e:
             yield {"type":"error", "error":str(e), "query":query, "thinking":thinking_response, "response": assistant_response, "done":done, "done_reason":done_reason, "usage":{"input":token_input, "cached":token_cached_input, "output":token_output}}
             return
 
@@ -108,51 +119,82 @@ async def tool_caller(name: str, arguments: dict):
     if name not in function:
         return f"'{name}' not available"
     
-    if inspect.iscoroutinefunction(function[name]):
-        result=function[name](**arguments)
-    else:
-        result=await asyncio.to_thread(
-            function[name], **arguments
-        )
-    
     try:
+        if inspect.iscoroutinefunction(function[name]):
+            result=function[name](**arguments)
+        else:
+            result=await asyncio.to_thread(
+                function[name], **arguments
+            )
+    
         if inspect.isawaitable(result):
             result=await result
         return result
+    except ValidationError as e:
+        return e.errors(include_url=False, include_input=False)
     except Exception as e:
-        return (str(e))
+        return (e, str(e))
+
+async def model_selector(name: str):
+    tools=[list_tools_schema, execute_tool_schema]
+    model={
+        "granite4.2:3b": {
+            "think":"low",
+            "tools": tools,
+            "options": {"num_ctx":8_192}
+        },
+        "lfm3:1.7b-nvfp4": {
+            "think":True,
+            "tools":tools,
+            "options": {"num_ctx":32_768}
+        },
+        "default": {
+            "tools":None,
+            "options": {"num_ctx":8_192}
+        }
+    }
+
+    if name in model:
+        return model[name]
+    else:
+        return model["default"]
 
 async def main():
     inference_provider=INFERENCE_PROVIDER()
+    # model="lfm3:1.7b-nvfp4"
+    model="granite4.2:3b"
+
     response=inference_provider.converse(
-        model="lfm3:1.7b-nvfp4",
-        system="Your name is Maya. You have access to list_tools. It takes in specific categories and lists the functionalities for that category.",
+        model=model,
+        system="Your name is Maya. You are a tool call tester agent. Call the tools requested by the user and test it with any values. Ask the user for which tool to test, if the user hasn't specified.",
         messages=[{"role":"user", "content":"What is your name?"}, {"role":"assistant", "content":"My name is Maya"}],
-        query="What is 7262+292?",
-        tools=[list_tools_schema, execute_tool_schema],
+        query="Test the tool with faulty values",
+        **await model_selector(model),
         max_iterations=20
     )
+    debug=True
     async for chunk in response:
         # print(chunk)
         response_type=chunk["type"]
         match response_type:
             case "thinking":
-                # print(chunk["content"], end="", flush=True)
-                ...
-                
+                if debug:
+                    print(chunk["content"], end="")
+
             case "token":
                 print(chunk["content"], end="", flush=True)
 
             case "tool_exec":
-                print()
-                print(f"[TOOL]-> {chunk}")
+                if debug:
+                    print()
+                    print(f"[TOOL]-> {chunk}")
 
             case "tool":
                 print(f"[TOOL CALL]-> {chunk}")
 
             case "done":
                 print()
-                # print(chunk)
+                print(chunk)
 
             case "error":
                 print(f"[ERROR]-> {chunk}")
