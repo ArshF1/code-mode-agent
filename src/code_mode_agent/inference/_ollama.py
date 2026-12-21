@@ -8,9 +8,8 @@ from typing import AsyncIterator
 import asyncio
 
 # Tools
-from code_mode_agent.tools.maths import add
 from code_mode_agent.tools.registry import (
-    list_tools, list_tools_schema,
+    list_tools, get_list_tools_schema,
     execute_tool, execute_tool_schema
 )
 
@@ -22,7 +21,7 @@ import inspect
 import json
 from pprint import pprint
 
-class INFERENCE_PROVIDER:
+class OLLAMA:
     def __init__(self) -> None:
         self.ollama_client=AsyncClient()
 
@@ -136,8 +135,8 @@ async def tool_caller(name: str, arguments: dict):
     except Exception as e:
         return (e, str(e))
 
-async def model_selector(name: str):
-    tools=[list_tools_schema, execute_tool_schema]
+async def ollama_model_selector(name: str):
+    tools=[get_list_tools_schema(), execute_tool_schema]
     model={
         "granite4.2:3b": {
             "think":"low",
@@ -166,16 +165,18 @@ async def model_selector(name: str):
         return model["default"]
 
 async def main():
-    inference_provider=INFERENCE_PROVIDER()
+    inference_provider=OLLAMA()
     # model="lfm3:1.7b-nvfp4"
     model="bonsai-2"
+
+    print()
 
     response=inference_provider.converse(
         model=model,
         system="Your name is Maya. You are a tool call tester agent. Call the tools requested by the user and test it with any values. Ask the user for which tool to test, if the user hasn't specified.",
         messages=[{"role":"user", "content":"What is your name?"}, {"role":"assistant", "content":"My name is Maya"}],
-        query="What is 828292+29292",
-        **await model_selector(model),
+        query="what is the weather in lucknow",
+        **await ollama_model_selector(model),
         max_iterations=20
     )
     debug=True

@@ -16,3 +16,6 @@ fastapi
 
 # API runner
 uvicorn
+
+# Extras
+python-dotenv

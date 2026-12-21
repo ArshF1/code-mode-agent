@@ -5,9 +5,16 @@ from typing import cast
 # Annotations
 from mypy_boto3_s3 import S3Client
 
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+endpoint_url=os.environ.get("ENDPOINT_URL", "http://localhost:8333")
+
 s3 = cast(S3Client, boto3.client(
     "s3",
-    endpoint_url="http://192.168.1.10:8333",
+    endpoint_url=endpoint_url,
     aws_access_key_id="admin",
     aws_secret_access_key="change-me-secret",
     region_name="ap-south-1",

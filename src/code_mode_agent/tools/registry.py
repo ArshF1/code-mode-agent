@@ -50,6 +50,26 @@ async def list_tools(category: Literal["arithmetic", "weather"]):
         for item in tools.values()
     )
 
+def get_list_tools_schema():
+    return {
+        "type": "function",
+        "function": {
+            "name": "list_tools",
+            "description": "Discover available tools by category",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "category": {
+                        "type": "string",
+                        "description": "Category of tools to discover",
+                        "enum": list(TOOL_REGISTRY.keys())
+                    }
+                },
+                "required": ["category"]
+            }
+        }
+    }
+
 list_tools_schema={
     "type": "function",
     "function": {
@@ -72,7 +92,7 @@ list_tools_schema={
 @validate_call
 async def execute_tool(function_name: str, arguments: dict):
     name=function_name
-    
+
     if name not in function:
         return f"'{name}' not available"
     
@@ -96,7 +116,7 @@ execute_tool_schema={
         "name": "execute_tool",
         "description":"Execute the function",
         "parameters": {
-            "name": "object",
+            "type": "object",
             "properties": {
                 "function_name": {
                     "type": "string",
@@ -107,7 +127,7 @@ execute_tool_schema={
                     "description": "Object of the arguments to execute the function with"
                 }
             },
-            "required":["name", "arguments"]
+            "required":["function_name", "arguments"]
         }
     }
 }

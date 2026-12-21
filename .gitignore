@@ -13,3 +13,6 @@ wheels/
 chat.md
 *.pdf
 sandbox_testing
+
+# Environment variables
+*.env*
