@@ -9,16 +9,16 @@ class CHAT:
         self.ollama=OLLAMA()
 
         self.PROVIDER={
-            "ollama":self.ollama
+            "ollama": {"function":self.ollama, "selector":ollama_model_selector}
         }
 
     async def converse(self, provider: str, model: str, system: str, messages: list[dict], query: str, max_iterations:int=20):
-        async for chunk in self.PROVIDER[provider].converse(
+        async for chunk in self.PROVIDER[provider]["function"].converse(
             model=model,
             system=system,
             messages=messages,
             query=query,
-            **await ollama_model_selector(name=model),
+            **await self.PROVIDER[provider]["selector"](name=model),
             max_iterations=max_iterations
         ):
             yield chunk
@@ -27,7 +27,7 @@ async def main():
     chat=CHAT()
     async for chunk in chat.converse(
         provider="ollama", model="bonsai-2",
-        system="You are maya", messages=[], query="What can you do for me",
+        system="You are maya", messages=[], query="What is the weather in Lucknow",
         max_iterations=20
     ):
         match chunk["type"]:
@@ -38,7 +38,7 @@ async def main():
                 print(chunk)
             
             case "done":
-                print(chunk)
+                print(chunk["response"])
 
 if __name__=="__main__":
     asyncio.run(main())

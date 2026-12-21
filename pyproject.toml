@@ -13,8 +13,12 @@ dependencies = [
     "microsandbox>=0.8.5",
     "mypy-boto3-s3>=1.45.0",
     "ollama>=0.6.5",
+    "psycopg[binary,pool]>=3.3.10",
     "pydantic-monty>=1.7.0",
+    "pymongo>=4.20.3",
     "python-dotenv>=1.2.4",
+    "qdrant-client>=1.21.0",
+    "redis>=8.2.1",
     "uvicorn>=0.58.0",
 ]
 

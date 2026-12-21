@@ -11,6 +11,12 @@ boto3
 # AWS Annotations
 mypy-boto3-s3
 
+# Databases
+pymongo
+psycopg[binary,pool]
+qdrant-client
+redis
+
 # API
 fastapi
 
