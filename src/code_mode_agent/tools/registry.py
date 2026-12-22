@@ -5,10 +5,11 @@ from pprint import pprint
 
 import asyncio
 
-from pydantic import validate_call
+from pydantic import validate_call, ValidationError
 
 TOOL_REGISTRY={}
 function={}
+
 
 def tool(category: str, name: str|None=None):
     def decorator(func: Callable):
@@ -70,25 +71,6 @@ def get_list_tools_schema():
         }
     }
 
-list_tools_schema={
-    "type": "function",
-    "function": {
-        "name": "list_tools",
-        "description":"Discover available tools by category",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "category": {
-                    "type": "string",
-                    "description": "Category of tools to discover",
-                    "enum":list(TOOL_REGISTRY.keys())
-                }
-            },
-            "required":["category"]
-        }
-    }
-}
-
 @validate_call
 async def execute_tool(function_name: str, arguments: dict):
     name=function_name
@@ -131,6 +113,30 @@ execute_tool_schema={
         }
     }
 }
+
+async def tool_caller(name: str, arguments: dict):
+    function={
+        "list_tools":list_tools,
+        "execute_tool":execute_tool
+    }
+    if name not in function:
+        return f"'{name}' not available"
+    
+    try:
+        if inspect.iscoroutinefunction(function[name]):
+            result=function[name](**arguments)
+        else:
+            result=await asyncio.to_thread(
+                function[name], **arguments
+            )
+    
+        if inspect.isawaitable(result):
+            result=await result
+        return result
+    except ValidationError as e:
+        return e.errors(include_url=False, include_input=False)
+    except Exception as e:
+        return (e, str(e))
 
 if __name__=="__main__":
     ...

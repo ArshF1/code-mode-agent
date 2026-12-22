@@ -9,12 +9,8 @@ import asyncio
 
 # Tools
 from code_mode_agent.tools.registry import (
-    list_tools, get_list_tools_schema,
-    execute_tool, execute_tool_schema
+    get_list_tools_schema, execute_tool_schema, tool_caller
 )
-
-# Pydantic evaluations
-from pydantic import ValidationError
 
 # Extras
 import inspect
@@ -110,30 +106,6 @@ class OLLAMA:
         except KeyboardInterrupt as e:
             yield {"type":"error", "error":str(e), "query":query, "thinking":thinking_response, "response": assistant_response, "done":done, "done_reason":done_reason, "usage":{"input":token_input, "cached":token_cached_input, "output":token_output}}
             return
-
-async def tool_caller(name: str, arguments: dict):
-    function={
-        "list_tools":list_tools,
-        "execute_tool":execute_tool
-    }
-    if name not in function:
-        return f"'{name}' not available"
-    
-    try:
-        if inspect.iscoroutinefunction(function[name]):
-            result=function[name](**arguments)
-        else:
-            result=await asyncio.to_thread(
-                function[name], **arguments
-            )
-    
-        if inspect.isawaitable(result):
-            result=await result
-        return result
-    except ValidationError as e:
-        return e.errors(include_url=False, include_input=False)
-    except Exception as e:
-        return (e, str(e))
 
 async def ollama_model_selector(name: str):
     tools=[get_list_tools_schema(), execute_tool_schema]

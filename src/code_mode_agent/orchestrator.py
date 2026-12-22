@@ -9,7 +9,8 @@ class CHAT:
         self.ollama=OLLAMA()
 
         self.PROVIDER={
-            "ollama": {"function":self.ollama, "selector":ollama_model_selector}
+            "ollama": {"function":self.ollama, "selector":ollama_model_selector},
+            "aws":{"function":"", "selector":""}
         }
 
     async def converse(self, provider: str, model: str, system: str, messages: list[dict], query: str, max_iterations:int=20):
