@@ -13,7 +13,6 @@ from code_mode_agent.tools.registry import (
 )
 
 # Extras
-import inspect
 import json
 from pprint import pprint
 

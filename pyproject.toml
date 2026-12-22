@@ -19,6 +19,8 @@ dependencies = [
     "python-dotenv>=1.2.4",
     "qdrant-client>=1.21.0",
     "redis>=8.2.1",
+    "requests>=2.34.2",
+    "streamlit>=1.69.0",
     "uvicorn>=0.58.0",
 ]
 

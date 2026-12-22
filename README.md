@@ -44,7 +44,7 @@ Each connector includes validation and type-safe interactions.
 ## Installation
 
 ```bash
-pip install -r requirements.txt
+uv add -r requirements.txt
 # or
 uv pip install -e .
 ```

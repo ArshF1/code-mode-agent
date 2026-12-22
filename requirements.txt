@@ -23,5 +23,9 @@ fastapi
 # API runner
 uvicorn
 
+# UI
+streamlit
+
 # Extras
 python-dotenv
+requests
