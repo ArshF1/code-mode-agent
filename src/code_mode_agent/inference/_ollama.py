@@ -80,23 +80,32 @@ class OLLAMA:
                     token_output+=chunk.eval_count or 0
 
                 if tool_calls:
+                    HITL_FUNCTIONS={}
                     tool_assistant_response={"role":"assistant", "content":assistant_response, "tool_calls":[{"function": {"name": tool.function.name, "arguments": tool.function.arguments}} for tool in tool_calls]}
                     # if thinking_response:
                         # tool_assistant_response["thinking"]=thinking_response
                     conversation.append(tool_assistant_response)
                     
-                    for tool_call in tool_calls:
+                    for index, tool_call in enumerate(tool_calls):
                         name=tool_call.function.name
                         args=tool_call.function.arguments
                         
                         yield {"type":"tool_exec", "tool_name":name, "args":args}
                         result=await tool_caller(name=name, arguments=args)
-                        conversation.append({"role":"tool", "tool_name":name, "content":json.dumps(result, default=str)})
+                        if isinstance(result, dict) and "type" in result and result["type"]=="approval":
+                            HITL_FUNCTIONS[f"{args["function_name"]}_{index}"]=args["arguments"]
+                            yield result
+                        else:
+                            conversation.append({"role":"tool", "tool_name":name, "content":json.dumps(result, default=str)})
                         # pprint(conversation)
                         yield {"type":"tool", "tool_name": name, "result":result, "usage":{"input":token_input, "cached":token_cached_input, "output":token_output}}
+                    else:
+                        if HITL_FUNCTIONS:
+                            yield {"type":"HITL", "query":query, "thinking":thinking_response, "response": assistant_response, "HITL":HITL_FUNCTIONS, "done":done, "done_reason":done_reason, "usage":{"input":token_input, "cached":token_cached_input, "output":token_output}}
+                            pprint(conversation)
+                            return
                 else:
                     break
-            # pprint(conversation)
             yield {"type":"done", "query":query, "thinking":thinking_response, "response": assistant_response, "done":done, "done_reason":done_reason, "usage":{"input":token_input, "cached":token_cached_input, "output":token_output}}
                     
         except Exception as e:
@@ -117,9 +126,14 @@ async def ollama_model_selector(name: str):
         "lfm3:1.7b-nvfp4": {
             "think":True,
             "tools":tools,
-            "options": {"num_ctx":32_768}
+            "options": {"num_ctx":32_768, "temperature":0.4}
         },
         "bonsai-2": {
+            "think":True,
+            "tools":tools,
+            "options": {"num_ctx":32_768}
+        },
+        "bonsai-2:4b": {
             "think":True,
             "tools":tools,
             "options": {"num_ctx":32_768}
@@ -146,7 +160,7 @@ async def main():
         model=model,
         system="Your name is Maya. You are a tool call tester agent. Call the tools requested by the user and test it with any values. Ask the user for which tool to test, if the user hasn't specified.",
         messages=[{"role":"user", "content":"What is your name?"}, {"role":"assistant", "content":"My name is Maya"}],
-        query="what is the weather in lucknow",
+        query="Do you have access to email functions",
         **await ollama_model_selector(model),
         max_iterations=20
     )

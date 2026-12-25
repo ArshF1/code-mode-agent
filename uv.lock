@@ -211,6 +211,8 @@ dependencies = [
     { name = "boto3" },
     { name = "fastapi" },
     { name = "microsandbox" },
+    { name = "mypy-boto3-bedrock" },
+    { name = "mypy-boto3-bedrock-runtime" },
     { name = "mypy-boto3-s3" },
     { name = "ollama" },
     { name = "psycopg", extra = ["binary", "pool"] },
@@ -229,6 +231,8 @@ requires-dist = [
     { name = "boto3", specifier = ">=1.45.2" },
     { name = "fastapi", specifier = ">=0.168.4" },
     { name = "microsandbox", specifier = ">=0.8.5" },
+    { name = "mypy-boto3-bedrock", specifier = ">=1.45.0" },
+    { name = "mypy-boto3-bedrock-runtime", specifier = ">=1.45.0" },
     { name = "mypy-boto3-s3", specifier = ">=1.45.0" },
     { name = "ollama", specifier = ">=0.6.5" },
     { name = "psycopg", extras = ["binary", "pool"], specifier = ">=3.3.10" },
@@ -538,6 +542,24 @@ version = "0.8.5"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/5a/2f/e617a566095151d0f986dd1001b603843f78a258c69c2fcefd78118175b1/microsandbox_core-0.8.5-py3-none-any.whl", hash = "sha256:35c27933ec1af7b3cced0690c1803a175e70f661ba40fbcdab4f3f31c1041434", size = 44008, upload-time = "2026-12-11T08:56:05.867Z" },
+]
+
+[[package]]
+name = "mypy-boto3-bedrock"
+version = "1.45.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/b9/fc/59ff41d9b58302cda0d121fd1ceacadce7c425d8fadebf2dbea0e7a01fce/mypy_boto3_bedrock-1.45.0.tar.gz", hash = "sha256:c3b6f16120e36bc8114dc7ecc755831fcebd20b1c6bd481a5e2bca7d927d6019", size = 74978, upload-time = "2026-12-14T22:01:27.795Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/8c/d8/d15068d3b1157c5f6e369d1237f3af60ad9d3cd4ac6340e764e13aa6cef7/mypy_boto3_bedrock-1.45.0-py3-none-any.whl", hash = "sha256:93ad7a098c149fb62d4c8d381f149bf62c8c025d016f108ca77df2e070cf2e33", size = 81728, upload-time = "2026-12-14T22:01:24.809Z" },
+]
+
+[[package]]
+name = "mypy-boto3-bedrock-runtime"
+version = "1.45.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/09/04/c697fe43d0c273759560d681a14264d35f6945391a80d4b64ed0242daa6e/mypy_boto3_bedrock_runtime-1.45.0.tar.gz", hash = "sha256:b1f79d763cf99298be6d8be3d953c11ead4c26126a617b2d86df4a7523581a26", size = 31785, upload-time = "2026-12-14T22:01:26.611Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/39/3a/18558731f0e140459fbab2d84d3abb5aa8bbd0811f5d1b062a2214021f3d/mypy_boto3_bedrock_runtime-1.45.0-py3-none-any.whl", hash = "sha256:21e102eb04e5d6e21a82363cf7a05b268a18e699bbf8ff25cc79cf106544d737", size = 38240, upload-time = "2026-12-14T22:01:25.173Z" },
 ]
 
 [[package]]

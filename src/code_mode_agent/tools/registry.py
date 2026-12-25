@@ -10,7 +10,6 @@ from pydantic import validate_call, ValidationError
 TOOL_REGISTRY={}
 function={}
 
-
 def tool(category: str, name: str|None=None):
     def decorator(func: Callable):
         tool_name=name or func.__name__
@@ -19,19 +18,29 @@ def tool(category: str, name: str|None=None):
         function[tool_name]=func
 
         arguments={}
+        internal_parameters = {"approval"}
 
         for arg_name, param in signature.parameters.items():
+            if arg_name in internal_parameters:
+                continue
             arguments[arg_name]={
                 "type": inspect.formatannotation(param.annotation) if param.annotation!=inspect.Parameter.empty else "Any",
                 "required": param.default==inspect.Parameter.empty,
                 "default":param.default if param.default!=inspect.Parameter.empty else None
             }
-        # print(arguments)
         if category not in TOOL_REGISTRY.keys():
             TOOL_REGISTRY[category]={}
+
+        public_signature=signature.replace(parameters=[
+                param
+                for param in signature.parameters.values()
+                if param.name not in internal_parameters
+            ])
+        
         TOOL_REGISTRY[category][tool_name]={
             "name":tool_name,
-            "signature":signature,
+            "signature":public_signature,
+            "internal_signature":signature,
             "category":category,
             "description":inspect.getdoc(func) or "",
             "arguments":arguments,
@@ -42,7 +51,7 @@ def tool(category: str, name: str|None=None):
     return decorator
 
 @validate_call
-async def list_tools(category: Literal["arithmetic", "weather"]):
+async def list_tools(category: Literal["arithmetic", "weather", "email"]):
     return "\n\n".join(
         f"function_name: {item['name']}\narguments: {item['signature']}\n"
         f"{item['description']}"

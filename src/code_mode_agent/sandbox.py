@@ -5,7 +5,7 @@ from microsandbox import Sandbox, SandboxAlreadyExistsError
 import asyncio
 
 async def main():
-    async with await Sandbox.create(
+    async with await Sandbox.connect_or_create(
         "agent-sandbox",
         image="python:3.12",
         replace=True,
