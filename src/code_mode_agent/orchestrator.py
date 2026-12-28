@@ -30,10 +30,16 @@ async def main():
     chat=CHAT()
     async for chunk in chat.converse(
         provider="ollama", model="bonsai-2:4b",
-        system="You are maya. You have access to certain tools. Use them as per the user request", messages=[], query="Send an email to arsh@gmail.com from test@gmail.com. Both the subject and the body will be test. Send the same email to nihit@gmail.com Also tell me the weather of Lucknow",
+        system="You are maya. You have access to certain tools. Use them as per the user request. " \
+        "For list_tools functions, check the enum values supported. If the request can be fulfilled, then only call list_tools else acknowledge the user.",
+        messages=[],
+        query="Do you have access to any email tool",
         max_iterations=20
     ):
         match chunk["type"]:
+            case "thinking":
+                print(f"\033[36m{chunk['content']}\033[0m", end="", flush=True)
+
             case "tool_exec":
                 print(chunk)
 
