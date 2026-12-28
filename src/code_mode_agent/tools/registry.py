@@ -15,7 +15,7 @@ def tool(category: str, name: str|None=None):
         tool_name=name or func.__name__
         signature=inspect.signature(func)
 
-        function[tool_name]=func
+        function[tool_name]=validate_call(func)
 
         arguments={}
         internal_parameters = {"approval"}
@@ -98,8 +98,26 @@ async def execute_tool(function_name: str, arguments: dict):
         if inspect.isawaitable(result):
             result=await result
         return result
+    
+    except ValidationError as e:
+        errors=e.errors(include_url=False)
+        valid_keys=[
+            error["loc"][0]
+            for error in errors
+            if error["loc"] and error["type"]=="missing_argument"
+        ]
+        # pprint(errors)
+        return {
+            "error":"Argument validation failed",
+            "function_name":function_name,
+            "arguments_received":arguments,
+            "missing_arguments":valid_keys or None,
+            "unexpected_arguments":[{".".join(map(str,error["loc"])):error["msg"]} for error in errors if error["type"]=="unexpected_keyword_argument"] or None,
+            "invalid_arguments":[{".".join(map(str,error["loc"])):error["msg"]} for error in errors if error["type"] not in ("missing_argument", "unexpected_keyword_argument")] or None
+
+        }
     except Exception as e:
-        return (str(e))
+        return {"error":str(e)}
 
 execute_tool_schema={
     "type": "function",
