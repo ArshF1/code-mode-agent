@@ -17,6 +17,12 @@ pymongo
 psycopg[binary,pool]
 qdrant-client
 redis
+falkordb
+
+# Documents
+pypdf
+python-docx
+openpyxl
 
 # API
 fastapi

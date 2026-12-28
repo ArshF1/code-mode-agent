@@ -9,7 +9,8 @@ import asyncio
 
 # Tools
 from code_mode_agent.tools.registry import (
-    get_list_tools_schema, execute_tool_schema, tool_caller
+    get_list_tools_schema, execute_tool_schema, tool_caller,
+    execute_tool
 )
 
 # Extras
@@ -152,6 +153,7 @@ async def ollama_model_selector(name: str):
 async def main():
     inference_provider=OLLAMA()
     # model="lfm3:1.7b-nvfp4"
+    # model="granite4.2:3b"
     model="bonsai-2"
 
     print()
@@ -159,8 +161,8 @@ async def main():
     response=inference_provider.converse(
         model=model,
         system="Your name is Maya. You are a tool call tester agent. Call the tools requested by the user and test it with any values. Ask the user for which tool to test, if the user hasn't specified.",
-        messages=[{"role":"user", "content":"What is your name?"}, {"role":"assistant", "content":"My name is Maya"}],
-        query="Do you have access to email functions",
+        messages=[],
+        query="Hi",
         **await ollama_model_selector(model),
         max_iterations=20
     )
@@ -191,5 +193,13 @@ async def main():
             case "error":
                 print(f"[ERROR]-> {chunk}")
 
+    # print(get_list_tools_schema())
+    # print(await execute_tool(function_name="add", arguments={}))
+    # print(await execute_tool(function_name="add", arguments={"c":10}))
+    # print(await execute_tool(function_name="add", arguments={"a":10}))
+    # print(await execute_tool(function_name="add", arguments={"a":10, "b":10, "c":20}))
+    # print(await execute_tool(function_name="add", arguments={"a":10, "b":10}))
+    # print(await execute_tool(function_name="add", arguments={"b":10, "c":20}))
+    # print(await execute_tool(function_name="add", arguments={"b":"a", "c":0}))
 if __name__=="__main__":
     asyncio.run(main())
