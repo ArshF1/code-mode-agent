@@ -7,7 +7,7 @@ A sophisticated AI assistant with dynamic tool execution capabilities, function-
 ### 🔧 Dynamic Tool Listing & Execution
 - Access to a rich set of tools for various operations
 - Real-time tool discovery and registration
-- Support for mathematics, weather, database operations, and more
+- Support for mathematics, weather, email, and documents
 
 ### ✅ Function-Level Validation
 - Comprehensive input validation at the function level
@@ -30,6 +30,12 @@ Access to mathematical computation tools including:
 
 ### Weather API
 Weather data retrieval with configuration options.
+
+### Email Tools
+Email-related operations.
+
+### Documents
+Document processing and PDF manipulation tools.
 
 ### Database Access
 Built-in database connectors for:
@@ -69,44 +75,70 @@ The server provides a chat endpoint with tool capabilities.
 
 ```
 code_mode_agent/
+├── requirements.txt          # Python dependencies
+├── pyproject.toml           # Python project configuration
+├── .venv/                    # Virtual environment (generated)
 ├── src/
 │   └── code_mode_agent/
-│       ├── api.py          # API endpoints and chat handling
-│       ├── main.py          # Application entry point
-│       ├── orchestrator.py  # Tool orchestration logic
-│       └── sandbox_new.py   # New sandbox implementation
-│
+│       ├── __init__.py      # Package initialization
+│       ├── artifacts/pdf/    # Generated PDF documents
+│       ├── api.py            # API endpoints and chat handling
+│       ├── main.py           # Application entry point
+│       ├── orchestrator.py   # Tool orchestration logic
+│       ├── sandbox.py        # Original sandbox implementation
+│       ├── sandbox_new.py    # New microsandbox implementation
+│       ├── knowledge_graph.py # Knowledge graph operations
+│       └── tools/
+│           ├── __init__.py
+│           ├── docs.py        # Document processing
+│           ├── email.py       # Email operations
+│           ├── maths.py       # Mathematical tools
+│           ├── registry.py    # Tool registration system
+│           └── weather.py     # Weather API integration
 ├── databases/
-│   ├── _mongo.py           # MongoDB connector
-│   ├── _mysql.py           # MySQL connector
-│   ├── _postgres.py        # PostgreSQL connector
-│   ├── _qdrant.py          # Qdrant connector
-│   └── _redis.py           # Redis connector
-│
+│   ├── _mongo.py             # MongoDB connector
+│   ├── _mysql.py             # MySQL connector
+│   ├── _postgres.py          # PostgreSQL connector
+│   ├── _qdrant.py            # Qdrant connector
+│   └── _redis.py             # Redis connector
 ├── inference/
-│   ├── _aws.py             # AWS inference support
-│   └── _ollama.py          # Ollama inference support
-│
-└── tools/
+│   ├── _aws.py               # AWS inference support
+│   └── _ollama.py            # Ollama inference support
+└── sandbox_testing/           # Sandbox testing utilities
     ├── __init__.py
-    ├── maths.py            # Mathematical tools
-    ├── registry.py         # Tool registration system
-    └── weather.py          # Weather API integration
+    ├── agent.py
+    ├── main.py
+    ├── persistent.py
+    ├── sandbox.py
+    ├── snapshot.py
+    └── stateless.py
 ```
 
 ## Dependencies
 
 ### Core Requirements
 - Python 3.14+
-- streamlit
-- fastapi
-- microsandbox>=0.8.5
-- Ollama for local AI models
+- streamlit (UI framework)
+- fastapi (Web framework)
+- microsandbox (Sandbox execution)
+- Ollama (Local AI models)
 - Various database drivers and cloud services
+- boto3 (AWS services)
+- Requests (HTTP client)
 
 ### Development
 - uv (Python package manager)
-- mypy for type checking
+- mypy (Type checking)
+
+## Features Summary
+
+### Sandboxing
+- Secure code execution environment
+- Multiple sandbox implementations (original and new)
+- Sandbox testing utilities
+
+### Knowledge Graphs
+Knowledge graph operations and reasoning capabilities.
 
 <!--
 AI AGENT POLICY
