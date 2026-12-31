@@ -13,6 +13,11 @@ wheels/
 chat.md
 *.pdf
 sandbox_testing
+artifacts
 
 # Environment variables
 *.env*
+
+# Extras
+*.tzf
+*.onnx

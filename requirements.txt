@@ -2,7 +2,6 @@
 ollama
 
 # sandbox
-pydantic-monty
 microsandbox
 
 # S3
@@ -32,6 +31,10 @@ uvicorn
 
 # UI
 streamlit
+
+# Voice
+sounddevice
+tinyasr
 
 # Extras
 python-dotenv

@@ -181,7 +181,7 @@ async def main():
             case "tool_exec":
                 if debug:
                     print()
-                    print(f"[TOOL]-> {chunk}")
+                    print(f"[TOOL EXEC]-> {chunk}")
 
             case "tool":
                 print(f"[TOOL CALL]-> {chunk}")
