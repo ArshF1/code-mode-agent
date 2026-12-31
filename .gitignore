@@ -14,10 +14,10 @@ chat.md
 *.pdf
 sandbox_testing
 artifacts
+*.tzf
+*.onnx
+.DS_Store
 
 # Environment variables
 *.env*
 
-# Extras
-*.tzf
-*.onnx
